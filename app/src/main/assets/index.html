@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071b19">
+<title>Ёлка — ожидание Рождества</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061614;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:radial-gradient(ellipse at 50% 42%,#17443b 0,#0b2925 38%,#061614 78%)}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,#020b0a99 100%)}
+header{position:absolute;top:max(22px,env(safe-area-inset-top));left:0;right:0;text-align:center;padding:0 16px;text-shadow:0 2px 14px #000}
+h1{font-family:Georgia,serif;font-weight:500;letter-spacing:.09em;font-size:clamp(22px,6vw,34px);margin:0 0 6px;color:#f9e7b0}
+.subtitle{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:#c5d8c8}
+.bottom{position:absolute;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 18px}
+.count{display:flex;gap:9px;justify-content:center}
+.unit{min-width:65px;padding:9px 8px 7px;border:1px solid #d9c98b55;border-radius:12px;background:#071a17b8;backdrop-filter:blur(8px);text-align:center;box-shadow:0 8px 30px #0005}
+.num{font-variant-numeric:tabular-nums;font-size:25px;line-height:1.1;color:#f8e6ad}
+.cap{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#b7c9bb;margin-top:4px}
+.date{font-family:Georgia,serif;font-size:15px;color:#e8d9aa;letter-spacing:.08em}
+.controls{display:flex;gap:10px}
+button{border:1px solid #d9c98b99;color:#f9e9bd;background:#0b2822dd;border-radius:999px;padding:11px 19px;font-size:13px;letter-spacing:.04em;backdrop-filter:blur(8px);box-shadow:0 5px 20px #0005}
+button:active{transform:scale(.97)}.hint{font-size:10px;color:#a8c0b2;opacity:.8}
+@media(max-height:650px){header{top:12px}.bottom{bottom:12px;gap:8px}.unit{min-width:56px;padding:6px}.num{font-size:20px}}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas><div class="vignette"></div>
+<header><h1>В ожидании чуда</h1><div class="subtitle">Свет · тепло · Рождество</div></header>
+<div class="bottom">
+  <div class="date">До Рождества осталось</div>
+  <div class="count">
+    <div class="unit"><div class="num" id="days">00</div><div class="cap">дней</div></div>
+    <div class="unit"><div class="num" id="hours">00</div><div class="cap">часов</div></div>
+    <div class="unit"><div class="num" id="mins">00</div><div class="cap">минут</div></div>
+    <div class="unit"><div class="num" id="secs">00</div><div class="cap">секунд</div></div>
+  </div>
+  <div class="controls"><button id="music">♫ Включить музыку</button><button id="lights">✧ Огоньки: вкл.</button></div>
+  <div class="hint">Нажми на кнопку музыки, чтобы включить праздничную мелодию</div>
+</div>
+<script>
+const c=document.getElementById('scene'),ctx=c.getContext('2d');let w,h,dpr,flakes=[],lightsOn=true,musicOn=false,audio=null,osc=[];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);flakes=Array.from({length:Math.floor(w*h/6500)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+0.6,v:Math.random()*0.7+0.25,a:Math.random()*6.28}))}
+addEventListener('resize',resize);resize();
+function treePath(cx,top,base,wide){ctx.beginPath();ctx.moveTo(cx,top);ctx.bezierCurveTo(cx-wide*.2,top+90,cx-wide*.25,top+105,cx-wide*.55,top+145);ctx.quadraticCurveTo(cx-wide*.42,top+158,cx-wide*.22,top+158);ctx.bezierCurveTo(cx-wide*.42,top+205,cx-wide*.7,top+220,cx-wide*.83,top+248);ctx.quadraticCurveTo(cx-wide*.63,top+264,cx-wide*.35,top+260);ctx.bezierCurveTo(cx-wide*.52,top+310,cx-wide*.9,base-25,cx-wide,base);ctx.lineTo(cx+wide,base);ctx.bezierCurveTo(cx+wide*.9,base-25,cx+wide*.52,top+310,cx+wide*.35,top+260);ctx.quadraticCurveTo(cx+wide*.63,top+264,cx+wide*.83,top+248);ctx.bezierCurveTo(cx+wide*.7,top+220,cx+wide*.42,top+205,cx+wide*.22,top+158);ctx.quadraticCurveTo(cx+wide*.42,top+158,cx+wide*.55,top+145);ctx.bezierCurveTo(cx+wide*.25,top+105,cx+wide*.2,top+90,cx,top);ctx.closePath()}
+function drawTree(t){let cx=w/2,top=h*.19,base=h*.79,wide=Math.min(w*.36,180);if(h<650){top=h*.17;base=h*.77;wide=Math.min(w*.34,150)}
+// soft halo
+let halo=ctx.createRadialGradient(cx,h*.48,5,cx,h*.48,wide*2.3);halo.addColorStop(0,'#d9e8a51c');halo.addColorStop(1,'#d9e8a500');ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
+ctx.save();ctx.shadowColor='#a8d7a5';ctx.shadowBlur=25;treePath(cx,top,base,wide);let g=ctx.createLinearGradient(cx-wide,top,cx+wide,base);g.addColorStop(0,'#0b392b');g.addColorStop(.35,'#17613c');g.addColorStop(.62,'#0b482f');g.addColorStop(1,'#06291f');ctx.fillStyle=g;ctx.fill();ctx.restore();
+// layered branch highlights
+for(let i=0;i<8;i++){let yy=top+35+i*34,ww=wide*(.18+i*.105);ctx.beginPath();ctx.moveTo(cx,yy-22);ctx.quadraticCurveTo(cx-ww*.45,yy+8,cx-ww,yy+28);ctx.quadraticCurveTo(cx,yy+43,cx+ww,yy+28);ctx.quadraticCurveTo(cx+ww*.45,yy+8,cx,yy-22);ctx.fillStyle=i%2?'#2a7950aa':'#39875a77';ctx.fill();ctx.strokeStyle='#9cc88a33';ctx.lineWidth=1;ctx.stroke()}
+ctx.fillStyle='#6a3c20';ctx.fillRect(cx-8,base-3,16,38);
+// garland spiral
+ctx.beginPath();for(let i=0;i<=130;i++){let q=i/130,y=top+28+q*(base-top-45),frac=(y-top)/(base-top),x=cx+Math.sin(q* Math.PI*7)*wide*(.12+frac*.75);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle='#e8d28a99';ctx.lineWidth=2;ctx.shadowColor='#f5d77a';ctx.shadowBlur=5;ctx.stroke();ctx.shadowBlur=0;
+if(lightsOn){for(let i=0;i<48;i++){let q=i/48,y=top+32+q*(base-top-55),frac=(y-top)/(base-top),x=cx+Math.sin(q*Math.PI*7)*wide*(.12+frac*.75);let pulse=.55+.45*Math.sin(t*.002+i*2.4);ctx.beginPath();ctx.arc(x,y,2.2+pulse*1.2,0,Math.PI*2);ctx.fillStyle=['#ffe9a1','#e86b55','#8ed7c0','#f7f2d0'][i%4];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=7+pulse*10;ctx.fill()}ctx.shadowBlur=0}
+// ornaments
+for(let i=0;i<14;i++){let q=(i+.4)/15,y=top+55+q*(base-top-90),frac=(y-top)/(base-top),x=cx+Math.sin(q*Math.PI*7)*wide*(.12+frac*.75)+(i%2?8:-8);ctx.beginPath();ctx.arc(x,y,4.2,0,Math.PI*2);ctx.fillStyle=['#c74737','#d6b45f','#b7d7c5'][i%3];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0}
+let starY=top-8;ctx.save();ctx.translate(cx,starY);ctx.rotate(t*.00015);ctx.beginPath();for(let i=0;i<10;i++){let r=i%2?7:17,a=-Math.PI/2+i*Math.PI/5;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fillStyle='#ffe9a2';ctx.shadowColor='#ffe9a2';ctx.shadowBlur=25;ctx.fill();ctx.restore();
+}
+function frame(t){ctx.clearRect(0,0,w,h);drawTree(t);for(let f of flakes){f.y+=f.v;f.x+=Math.sin(t*.0005+f.a)*.35;if(f.y>h+5){f.y=-5;f.x=Math.random()*w}ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle='#fff';ctx.globalAlpha=.35+f.r*.2;ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function update(){let now=new Date(),target=new Date(now.getFullYear(),11,25);if(now>=target)target=new Date(now.getFullYear()+1,11,25);let s=Math.max(0,Math.floor((target-now)/1000));document.getElementById('days').textContent=String(Math.floor(s/86400)).padStart(2,'0');document.getElementById('hours').textContent=String(Math.floor(s%86400/3600)).padStart(2,'0');document.getElementById('mins').textContent=String(Math.floor(s%3600/60)).padStart(2,'0');document.getElementById('secs').textContent=String(s%60).padStart(2,'0')}update();setInterval(update,1000);
+document.getElementById('lights').onclick=()=>{lightsOn=!lightsOn;document.getElementById('lights').textContent=lightsOn?'✧ Огоньки: вкл.':'✧ Огоньки: выкл.'};
+document.getElementById('music').onclick=()=>{if(!musicOn){audio=new (window.AudioContext||window.webkitAudioContext)();let master=audio.createGain();master.gain.value=.045;master.connect(audio.destination);let notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46];let i=0;function note(){if(!musicOn)return;let o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(0,audio.currentTime);g.gain.linearRampToValueAtTime(1,audio.currentTime+.04);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.42);o.connect(g);g.connect(master);o.start();o.stop(audio.currentTime+.44);setTimeout(note,480)}musicOn=true;note();document.getElementById('music').textContent='♫ Выключить музыку'}else{musicOn=false;if(audio){audio.close();audio=null}document.getElementById('music').textContent='♫ Включить музыку'}};
+</script>
+</body></html>
