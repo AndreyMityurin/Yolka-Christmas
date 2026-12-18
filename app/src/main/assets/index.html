@@ -23,10 +23,24 @@ h1{font-family:Georgia,serif;font-weight:500;letter-spacing:.09em;font-size:clam
 button{border:1px solid #d9c98b99;color:#f9e9bd;background:#0b2822dd;border-radius:999px;padding:11px 19px;font-size:13px;letter-spacing:.04em;backdrop-filter:blur(8px);box-shadow:0 5px 20px #0005}
 button:active{transform:scale(.97)}.hint{font-size:10px;color:#a8c0b2;opacity:.8}
 @media(max-height:650px){header{top:12px}.bottom{bottom:12px;gap:8px}.unit{min-width:56px;padding:6px}.num{font-size:20px}}
+.scene-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+header, .bottom, .vignette {
+    z-index: 2;
+}
 </style>
 </head>
 <body>
-<canvas id="scene"></canvas><div class="vignette"></div>
+<img class="scene-image" src="christmas-scene.webp" alt="">
+<canvas id="scene"></canvas>
+<div class="vignette"></div>
 <header><h1>В ожидании чуда</h1><div class="subtitle">Свет · тепло · Рождество</div></header>
 <div class="bottom">
   <div class="date">До Рождества осталось</div>
