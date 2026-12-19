@@ -131,19 +131,148 @@ let starY=top-8;ctx.save();ctx.translate(cx,starY);ctx.rotate(t*.00015);ctx.begi
 function frame(t){ctx.clearRect(0,0,w,h);drawTree(t);for(let f of flakes){f.y+=f.v;f.x+=Math.sin(t*.0005+f.a)*.35;if(f.y>h+5){f.y=-5;f.x=Math.random()*w}ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle='#fff';ctx.globalAlpha=.35+f.r*.2;ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(frame)}requestAnimationFrame(frame);
 function update(){let now=new Date(),target=new Date(now.getFullYear(),11,25);if(now>=target)target=new Date(now.getFullYear()+1,11,25);let s=Math.max(0,Math.floor((target-now)/1000));document.getElementById('days').textContent=String(Math.floor(s/86400)).padStart(2,'0');document.getElementById('hours').textContent=String(Math.floor(s%86400/3600)).padStart(2,'0');document.getElementById('mins').textContent=String(Math.floor(s%3600/60)).padStart(2,'0');document.getElementById('secs').textContent=String(s%60).padStart(2,'0')}update();setInterval(update,1000);
 document.getElementById('lights').onclick=()=>{lightsOn=!lightsOn;document.getElementById('lights').textContent=lightsOn?'✧ Огоньки: вкл.':'✧ Огоньки: выкл.'};
-document.getElementById('music').onclick=()=>{
- const btn=document.getElementById('music');
- if(!musicOn){
-  musicOn=true;
-  audio=new(window.AudioContext||window.webkitAudioContext)();
-  const notes=[
-   [659,.28],[659,.28],[659,.56],
-   [659,.28],[659,.28],[659,.56],
-   [659,.28],[784,.28],[523,.38],[587,.18],[659,.7],
-   [698,.28],[698,.28],[698,.38],[698,.28],
-   [698,.28],[659,.28],[659,.28],[659,.18],[659,.18],
-   [587,.28],[587,.28],[659,.28],[587,.56],[784,.56]
-  ];
+// Полноценная рождественская Jingle Bells
+let jingleAudio = null;
+let jingleLoop = null;
+let jingleOn = false;
+
+const musicButton = document.getElementById('music');
+
+const frequencies = {
+  C3:130.81, E3:164.81, G3:196.00,
+  C4:261.63, D4:293.66, E4:329.63,
+  F4:349.23, G4:392.00
+};
+
+// 16 тактов мелодии Jingle Bells
+const bars = [
+  [['E4',1],['E4',1],['E4',2]],
+  [['E4',1],['E4',1],['E4',2]],
+  [['E4',1],['G4',1],['C4',1],['D4',1]],
+  [['E4',4]],
+  [['F4',1],['F4',1],['F4',1],['F4',1]],
+  [['F4',1],['F4',1],['E4',0.5],['E4',0.5],['E4',0.5],['E4',0.5]],
+  [['E4',1],['D4',1],['D4',1],['E4',1]],
+  [['D4',2],['G4',2]],
+  [['E4',1],['E4',1],['E4',2]],
+  [['E4',1],['E4',1],['E4',2]],
+  [['E4',1],['G4',1],['C4',1],['D4',1]],
+  [['E4',4]],
+  [['F4',1],['F4',1],['F4',1],['F4',1]],
+  [['F4',1],['F4',1],['E4',0.5],['E4',0.5],['E4',0.5],['E4',0.5]],
+  [['G4',1],['G4',1],['F4',1],['D4',1]],
+  [['C4',4]]
+];
+
+const chords = [
+  ['C3','E3','G3'],['C3','E3','G3'],
+  ['C3','E3','G3'],['C3','E3','G3'],
+  ['F4','C4','E4'],['F4','C4','E4'],
+  ['C3','E3','G3'],['C3','E3','G3'],
+  ['G3','D4','F4'],['G3','D4','F4'],
+  ['C3','E3','G3'],['C3','E3','G3'],
+  ['F4','C4','E4'],['F4','C4','E4'],
+  ['G3','D4','F4'],['C3','E3','G3']
+];
+
+const tempo = 120;
+const beat = 60 / tempo;
+
+function playBell(freq, time, duration) {
+  // Звон колокольчика с несколькими обертонами
+  [[1,0.10],[2,0.035],[3,0.012]].forEach(([harmonic,volume])=>{
+    const osc = jingleAudio.createOscillator();
+    const gain = jingleAudio.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq*harmonic,time);
+
+    gain.gain.setValueAtTime(0.001,time);
+    gain.gain.exponentialRampToValueAtTime(volume,time+0.015);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,time+duration
+    );
+
+    osc.connect(gain);
+    gain.connect(jingleAudio.destination);
+    osc.start(time);
+    osc.stop(time+duration+0.03);
+  });
+}
+
+function playChord(freq,time,duration) {
+  const osc = jingleAudio.createOscillator();
+  const gain = jingleAudio.createGain();
+
+  osc.type = 'triangle';
+  osc.frequency.value = freq;
+
+  gain.gain.setValueAtTime(0.001,time);
+  gain.gain.linearRampToValueAtTime(0.025,time+0.15);
+  gain.gain.setValueAtTime(0.025,time+duration*0.65);
+  gain.gain.linearRampToValueAtTime(0.001,time+duration);
+
+  osc.connect(gain);
+  gain.connect(jingleAudio.destination);
+  osc.start(time);
+  osc.stop(time+duration+0.05);
+}
+
+function playJingle() {
+  if (!jingleOn || !jingleAudio) return;
+
+  const start = jingleAudio.currentTime + 0.1;
+
+  bars.forEach((bar,index)=>{
+    const barStart = start + index*4*beat;
+
+    // Музыкальное сопровождение
+    chords[index].forEach(note=>{
+      playChord(frequencies[note],barStart,4*beat);
+    });
+
+    // Основная мелодия
+    let position = barStart;
+
+    bar.forEach(([note,duration])=>{
+      playBell(
+        frequencies[note],
+        position,
+        duration*beat*0.85
+      );
+      position += duration*beat;
+    });
+  });
+
+  // Повтор композиции
+  jingleLoop = setTimeout(
+    playJingle,
+    bars.length*4*beat*1000
+  );
+}
+
+musicButton.onclick = async () => {
+  if (!jingleOn) {
+    jingleAudio = new (
+      window.AudioContext || window.webkitAudioContext
+    )();
+
+    await jingleAudio.resume();
+    jingleOn = true;
+    musicButton.textContent = '♫ Выключить музыку';
+    playJingle();
+  } else {
+    jingleOn = false;
+    clearTimeout(jingleLoop);
+
+    if (jingleAudio) {
+      await jingleAudio.close();
+      jingleAudio = null;
+    }
+
+    musicButton.textContent = '♫ Включить музыку';
+  }
+};
   let i=0;
   const play=()=>{
    if(!musicOn||!audio)return;
