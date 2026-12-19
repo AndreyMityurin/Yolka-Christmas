@@ -33,9 +33,12 @@ button:active{transform:scale(.97)}.hint{font-size:10px;color:#a8c0b2;opacity:.8
     background: #020b22;
     z-index: 1;
 }
-
+#lightOverlay {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    z-index: 2; pointer-events: none;
+}
 header, .bottom, .vignette {
-    z-index: 2;
+    z-index: 3;
 }
 /* Адаптация под узкие экраны телефонов */
 @media screen and (max-width: 480px) {
@@ -96,7 +99,8 @@ header, .bottom, .vignette {
 </style>
 </head>
 <body>
-<img class="scene-image" src="christmas-scene.webp" alt="">
+<img class="scene-image" id="sceneImage" src="christmas-scene.webp" alt="">
+<canvas id="lightOverlay" aria-hidden="true"></canvas>
 <canvas id="scene"></canvas>
 <div class="vignette"></div>
 <header><h1>В ожидании чуда</h1><div class="subtitle">Свет · тепло · Рождество</div></header>
@@ -112,25 +116,81 @@ header, .bottom, .vignette {
   <div class="hint">Нажми на кнопку музыки, чтобы включить праздничную мелодию</div>
 </div>
 <script>
-const c=document.getElementById('scene'),ctx=c.getContext('2d');let w,h,dpr,flakes=[],lightsOn=true,musicOn=false,audio=null,osc=[];
-function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);flakes=Array.from({length:Math.floor(w*h/6500)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+0.6,v:Math.random()*0.7+0.25,a:Math.random()*6.28}))}
-addEventListener('resize',resize);resize();
-function treePath(cx,top,base,wide){ctx.beginPath();ctx.moveTo(cx,top);ctx.bezierCurveTo(cx-wide*.2,top+90,cx-wide*.25,top+105,cx-wide*.55,top+145);ctx.quadraticCurveTo(cx-wide*.42,top+158,cx-wide*.22,top+158);ctx.bezierCurveTo(cx-wide*.42,top+205,cx-wide*.7,top+220,cx-wide*.83,top+248);ctx.quadraticCurveTo(cx-wide*.63,top+264,cx-wide*.35,top+260);ctx.bezierCurveTo(cx-wide*.52,top+310,cx-wide*.9,base-25,cx-wide,base);ctx.lineTo(cx+wide,base);ctx.bezierCurveTo(cx+wide*.9,base-25,cx+wide*.52,top+310,cx+wide*.35,top+260);ctx.quadraticCurveTo(cx+wide*.63,top+264,cx+wide*.83,top+248);ctx.bezierCurveTo(cx+wide*.7,top+220,cx+wide*.42,top+205,cx+wide*.22,top+158);ctx.quadraticCurveTo(cx+wide*.42,top+158,cx+wide*.55,top+145);ctx.bezierCurveTo(cx+wide*.25,top+105,cx+wide*.2,top+90,cx,top);ctx.closePath()}
-function drawTree(t){let cx=w/2,top=h*.19,base=h*.79,wide=Math.min(w*.36,180);if(h<650){top=h*.17;base=h*.77;wide=Math.min(w*.34,150)}
-// soft halo
-let halo=ctx.createRadialGradient(cx,h*.48,5,cx,h*.48,wide*2.3);halo.addColorStop(0,'#d9e8a51c');halo.addColorStop(1,'#d9e8a500');ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
-ctx.save();ctx.shadowColor='#a8d7a5';ctx.shadowBlur=25;treePath(cx,top,base,wide);let g=ctx.createLinearGradient(cx-wide,top,cx+wide,base);g.addColorStop(0,'#0b392b');g.addColorStop(.35,'#17613c');g.addColorStop(.62,'#0b482f');g.addColorStop(1,'#06291f');ctx.fillStyle=g;ctx.fill();ctx.restore();
-// layered branch highlights
-for(let i=0;i<8;i++){let yy=top+35+i*34,ww=wide*(.18+i*.105);ctx.beginPath();ctx.moveTo(cx,yy-22);ctx.quadraticCurveTo(cx-ww*.45,yy+8,cx-ww,yy+28);ctx.quadraticCurveTo(cx,yy+43,cx+ww,yy+28);ctx.quadraticCurveTo(cx+ww*.45,yy+8,cx,yy-22);ctx.fillStyle=i%2?'#2a7950aa':'#39875a77';ctx.fill();ctx.strokeStyle='#9cc88a33';ctx.lineWidth=1;ctx.stroke()}
-ctx.fillStyle='#6a3c20';ctx.fillRect(cx-8,base-3,16,38);
-// garland spiral
-ctx.beginPath();for(let i=0;i<=130;i++){let q=i/130,y=top+28+q*(base-top-45),frac=(y-top)/(base-top),x=cx+Math.sin(q* Math.PI*7)*wide*(.12+frac*.75);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle='#e8d28a99';ctx.lineWidth=2;ctx.shadowColor='#f5d77a';ctx.shadowBlur=5;ctx.stroke();ctx.shadowBlur=0;
-if(lightsOn){for(let i=0;i<48;i++){let q=i/48,y=top+32+q*(base-top-55),frac=(y-top)/(base-top),x=cx+Math.sin(q*Math.PI*7)*wide*(.12+frac*.75);let pulse=.55+.45*Math.sin(t*.002+i*2.4);ctx.beginPath();ctx.arc(x,y,2.2+pulse*1.2,0,Math.PI*2);ctx.fillStyle=['#ffe9a1','#e86b55','#8ed7c0','#f7f2d0'][i%4];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=7+pulse*10;ctx.fill()}ctx.shadowBlur=0}
-// ornaments
-for(let i=0;i<14;i++){let q=(i+.4)/15,y=top+55+q*(base-top-90),frac=(y-top)/(base-top),x=cx+Math.sin(q*Math.PI*7)*wide*(.12+frac*.75)+(i%2?8:-8);ctx.beginPath();ctx.arc(x,y,4.2,0,Math.PI*2);ctx.fillStyle=['#c74737','#d6b45f','#b7d7c5'][i%3];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0}
-let starY=top-8;ctx.save();ctx.translate(cx,starY);ctx.rotate(t*.00015);ctx.beginPath();for(let i=0;i<10;i++){let r=i%2?7:17,a=-Math.PI/2+i*Math.PI/5;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fillStyle='#ffe9a2';ctx.shadowColor='#ffe9a2';ctx.shadowBlur=25;ctx.fill();ctx.restore();
+const lightCanvas = document.getElementById('lightOverlay');
+const lightCtx = lightCanvas.getContext('2d');
+const sceneImage = document.getElementById('sceneImage');
+let lightsOn = true;
+let lightDpr = 1;
+let lightFrame = 0;
+
+// Координаты гирлянды и звезды на исходной картинке 941 × 1672.
+// Подсветка рисуется поверх фотографии, сама фотография не меняется.
+const bulbPoints = [
+  [458,570],[526,605],[398,630],[584,660],[350,690],[474,720],[625,735],
+  [315,770],[414,790],[545,815],[684,835],[350,865],[475,885],[590,905],
+  [735,925],[300,955],[405,980],[520,1000],[650,1025],[360,1050],[475,1080],
+  [585,1100],[700,1120],[315,1140],[430,1170],[545,1190],[655,1205],
+  [385,1230],[500,1245],[600,1260]
+];
+
+function resizeLightOverlay() {
+  lightDpr = Math.min(window.devicePixelRatio || 1, 2);
+  lightCanvas.width = Math.round(window.innerWidth * lightDpr);
+  lightCanvas.height = Math.round(window.innerHeight * lightDpr);
+  lightCanvas.style.width = window.innerWidth + 'px';
+  lightCanvas.style.height = window.innerHeight + 'px';
+  lightCtx.setTransform(lightDpr, 0, 0, lightDpr, 0, 0);
 }
-function frame(t){ctx.clearRect(0,0,w,h);drawTree(t);for(let f of flakes){f.y+=f.v;f.x+=Math.sin(t*.0005+f.a)*.35;if(f.y>h+5){f.y=-5;f.x=Math.random()*w}ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle='#fff';ctx.globalAlpha=.35+f.r*.2;ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(frame)}requestAnimationFrame(frame);
+window.addEventListener('resize', resizeLightOverlay);
+resizeLightOverlay();
+
+function drawLightGlow(x, y, radius, color, strength) {
+  const g = lightCtx.createRadialGradient(x, y, 0, x, y, radius);
+  g.addColorStop(0, color.replace('ALPHA', String(0.9 * strength)));
+  g.addColorStop(0.22, color.replace('ALPHA', String(0.38 * strength)));
+  g.addColorStop(1, color.replace('ALPHA', '0'));
+  lightCtx.fillStyle = g;
+  lightCtx.beginPath();
+  lightCtx.arc(x, y, radius, 0, Math.PI * 2);
+  lightCtx.fill();
+}
+
+function renderLights() {
+  const cw = window.innerWidth, ch = window.innerHeight;
+  lightCtx.clearRect(0, 0, cw, ch);
+  if (lightsOn && sceneImage.complete && sceneImage.naturalWidth) {
+    const scale = Math.min(cw / sceneImage.naturalWidth, ch / sceneImage.naturalHeight);
+    const renderedW = sceneImage.naturalWidth * scale;
+    const renderedH = sceneImage.naturalHeight * scale;
+    const left = (cw - renderedW) / 2;
+    const top = (ch - renderedH) / 2;
+    const pulse = 0.82 + 0.18 * Math.sin(lightFrame * 0.055);
+
+    // Мягкое мерцание лампочек гирлянды на настоящей ёлке.
+    bulbPoints.forEach(([ix, iy], i) => {
+      const x = left + ix * scale;
+      const y = top + iy * scale;
+      const twinkle = 0.72 + 0.28 * Math.sin(lightFrame * 0.075 + i * 1.7);
+      const r = Math.max(8, 13 * scale);
+      drawLightGlow(x, y, r, 'rgba(255,205,75,ALPHA)', pulse * twinkle);
+      lightCtx.beginPath();
+      lightCtx.arc(x, y, Math.max(1.3, 2.2 * scale), 0, Math.PI * 2);
+      lightCtx.fillStyle = `rgba(255,246,190,${0.75 * twinkle})`;
+      lightCtx.fill();
+    });
+
+    // Звезда на верхушке ёлки: яркий ореол и тёплое сияние.
+    const sx = left + 470 * scale;
+    const sy = top + 505 * scale;
+    drawLightGlow(sx, sy, Math.max(30, 54 * scale), 'rgba(255,211,85,ALPHA)', pulse);
+    drawLightGlow(sx, sy, Math.max(17, 30 * scale), 'rgba(255,246,180,ALPHA)', pulse);
+  }
+  lightFrame++;
+  requestAnimationFrame(renderLights);
+}
+if (sceneImage.complete) renderLights();
+else sceneImage.addEventListener('load', renderLights, { once: true });
+
 function update(){let now=new Date(),target=new Date(now.getFullYear(),11,25);if(now>=target)target=new Date(now.getFullYear()+1,11,25);let s=Math.max(0,Math.floor((target-now)/1000));document.getElementById('days').textContent=String(Math.floor(s/86400)).padStart(2,'0');document.getElementById('hours').textContent=String(Math.floor(s%86400/3600)).padStart(2,'0');document.getElementById('mins').textContent=String(Math.floor(s%3600/60)).padStart(2,'0');document.getElementById('secs').textContent=String(s%60).padStart(2,'0')}update();setInterval(update,1000);
 document.getElementById('lights').onclick=()=>{lightsOn=!lightsOn;document.getElementById('lights').textContent=lightsOn?'✧ Огоньки: вкл.':'✧ Огоньки: выкл.'};
 // Jingle Bells — более тёплая и выразительная аранжировка
