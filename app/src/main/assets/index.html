@@ -155,35 +155,63 @@ function drawLightGlow(x, y, radius, color, strength) {
   lightCtx.fill();
 }
 
+function darkenBuiltInLight(x, y, radius, strength = 0.9) {
+  // Мягко затемняем уже нарисованный на фотографии источник света,
+  // не закрывая саму ёлку или дом сплошным прямоугольником.
+  const g = lightCtx.createRadialGradient(x, y, 0, x, y, radius);
+  g.addColorStop(0, `rgba(2, 7, 20, ${strength})`);
+  g.addColorStop(0.45, `rgba(2, 7, 20, ${strength * 0.78})`);
+  g.addColorStop(1, 'rgba(2, 7, 20, 0)');
+  lightCtx.fillStyle = g;
+  lightCtx.beginPath();
+  lightCtx.arc(x, y, radius, 0, Math.PI * 2);
+  lightCtx.fill();
+}
+
 function renderLights() {
   const cw = window.innerWidth, ch = window.innerHeight;
   lightCtx.clearRect(0, 0, cw, ch);
-  if (lightsOn && sceneImage.complete && sceneImage.naturalWidth) {
+  if (sceneImage.complete && sceneImage.naturalWidth) {
     const scale = Math.min(cw / sceneImage.naturalWidth, ch / sceneImage.naturalHeight);
     const renderedW = sceneImage.naturalWidth * scale;
     const renderedH = sceneImage.naturalHeight * scale;
     const left = (cw - renderedW) / 2;
     const top = (ch - renderedH) / 2;
-    const pulse = 0.82 + 0.18 * Math.sin(lightFrame * 0.055);
 
-    // Мягкое мерцание лампочек гирлянды на настоящей ёлке.
-    bulbPoints.forEach(([ix, iy], i) => {
-      const x = left + ix * scale;
-      const y = top + iy * scale;
-      const twinkle = 0.72 + 0.28 * Math.sin(lightFrame * 0.075 + i * 1.7);
-      const r = Math.max(8, 13 * scale);
-      drawLightGlow(x, y, r, 'rgba(255,205,75,ALPHA)', pulse * twinkle);
-      lightCtx.beginPath();
-      lightCtx.arc(x, y, Math.max(1.3, 2.2 * scale), 0, Math.PI * 2);
-      lightCtx.fillStyle = `rgba(255,246,190,${0.75 * twinkle})`;
-      lightCtx.fill();
-    });
-
-    // Звезда на верхушке ёлки: яркий ореол и тёплое сияние.
-    const sx = left + 470 * scale;
-    const sy = top + 505 * scale;
-    drawLightGlow(sx, sy, Math.max(30, 54 * scale), 'rgba(255,211,85,ALPHA)', pulse);
-    drawLightGlow(sx, sy, Math.max(17, 30 * scale), 'rgba(255,246,180,ALPHA)', pulse);
+    if (lightsOn) {
+      const pulse = 0.82 + 0.18 * Math.sin(lightFrame * 0.055);
+      // Мягкое мерцание лампочек гирлянды на настоящей ёлке.
+      bulbPoints.forEach(([ix, iy], i) => {
+        const x = left + ix * scale;
+        const y = top + iy * scale;
+        const twinkle = 0.72 + 0.28 * Math.sin(lightFrame * 0.075 + i * 1.7);
+        const r = Math.max(8, 13 * scale);
+        drawLightGlow(x, y, r, 'rgba(255,205,75,ALPHA)', pulse * twinkle);
+        lightCtx.beginPath();
+        lightCtx.arc(x, y, Math.max(1.3, 2.2 * scale), 0, Math.PI * 2);
+        lightCtx.fillStyle = `rgba(255,246,190,${0.75 * twinkle})`;
+        lightCtx.fill();
+      });
+      // Звезда на верхушке ёлки.
+      const sx = left + 470 * scale;
+      const sy = top + 505 * scale;
+      drawLightGlow(sx, sy, Math.max(30, 54 * scale), 'rgba(255,211,85,ALPHA)', pulse);
+      drawLightGlow(sx, sy, Math.max(17, 30 * scale), 'rgba(255,246,180,ALPHA)', pulse);
+    } else {
+      // В самой исходной фотографии лампочки уже нарисованы.
+      // При выключении затемняем их мягкими локальными масками.
+      bulbPoints.forEach(([ix, iy]) => {
+        darkenBuiltInLight(left + ix * scale, top + iy * scale, Math.max(13, 19 * scale), 0.92);
+      });
+      // Полностью гасим звезду на верхушке.
+      darkenBuiltInLight(left + 470 * scale, top + 505 * scale, Math.max(43, 58 * scale), 0.97);
+      // Окна и тёплый свет внутри домика.
+      [
+        [737, 746, 19], [760, 746, 19],
+        [737, 770, 19], [760, 770, 19],
+        [749, 792, 18]
+      ].forEach(([ix, iy, r]) => darkenBuiltInLight(left + ix * scale, top + iy * scale, Math.max(16, r * scale), 0.97));
+    }
   }
   lightFrame++;
   requestAnimationFrame(renderLights);
