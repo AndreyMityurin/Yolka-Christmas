@@ -131,6 +131,44 @@ let starY=top-8;ctx.save();ctx.translate(cx,starY);ctx.rotate(t*.00015);ctx.begi
 function frame(t){ctx.clearRect(0,0,w,h);drawTree(t);for(let f of flakes){f.y+=f.v;f.x+=Math.sin(t*.0005+f.a)*.35;if(f.y>h+5){f.y=-5;f.x=Math.random()*w}ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle='#fff';ctx.globalAlpha=.35+f.r*.2;ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(frame)}requestAnimationFrame(frame);
 function update(){let now=new Date(),target=new Date(now.getFullYear(),11,25);if(now>=target)target=new Date(now.getFullYear()+1,11,25);let s=Math.max(0,Math.floor((target-now)/1000));document.getElementById('days').textContent=String(Math.floor(s/86400)).padStart(2,'0');document.getElementById('hours').textContent=String(Math.floor(s%86400/3600)).padStart(2,'0');document.getElementById('mins').textContent=String(Math.floor(s%3600/60)).padStart(2,'0');document.getElementById('secs').textContent=String(s%60).padStart(2,'0')}update();setInterval(update,1000);
 document.getElementById('lights').onclick=()=>{lightsOn=!lightsOn;document.getElementById('lights').textContent=lightsOn?'✧ Огоньки: вкл.':'✧ Огоньки: выкл.'};
-document.getElementById('music').onclick=()=>{if(!musicOn){audio=new (window.AudioContext||window.webkitAudioContext)();let master=audio.createGain();master.gain.value=.045;master.connect(audio.destination);let notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46];let i=0;function note(){if(!musicOn)return;let o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(0,audio.currentTime);g.gain.linearRampToValueAtTime(1,audio.currentTime+.04);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.42);o.connect(g);g.connect(master);o.start();o.stop(audio.currentTime+.44);setTimeout(note,480)}musicOn=true;note();document.getElementById('music').textContent='♫ Выключить музыку'}else{musicOn=false;if(audio){audio.close();audio=null}document.getElementById('music').textContent='♫ Включить музыку'}};
-</script>
+document.getElementById('music').onclick=()=>{
+ const btn=document.getElementById('music');
+ if(!musicOn){
+  musicOn=true;
+  audio=new(window.AudioContext||window.webkitAudioContext)();
+  const notes=[
+   [659,.28],[659,.28],[659,.56],
+   [659,.28],[659,.28],[659,.56],
+   [659,.28],[784,.28],[523,.38],[587,.18],[659,.7],
+   [698,.28],[698,.28],[698,.38],[698,.28],
+   [698,.28],[659,.28],[659,.28],[659,.18],[659,.18],
+   [587,.28],[587,.28],[659,.28],[587,.56],[784,.56]
+  ];
+  let i=0;
+  const play=()=>{
+   if(!musicOn||!audio)return;
+   const [freq,dur]=notes[i];
+   const osc=audio.createOscillator();
+   const gain=audio.createGain();
+   osc.type='sine';
+   osc.frequency.value=freq;
+   gain.gain.setValueAtTime(.001,audio.currentTime);
+   gain.gain.exponentialRampToValueAtTime(.13,audio.currentTime+.03);
+   gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);
+   osc.connect(gain);
+   gain.connect(audio.destination);
+   osc.start();
+   osc.stop(audio.currentTime+dur);
+   i=(i+1)%notes.length;
+   window.jingleLoop=setTimeout(play,(dur+.08)*1000);
+  };
+  play();
+  btn.textContent='♫ Выключить музыку';
+ }else{
+  musicOn=false;
+  clearTimeout(window.jingleLoop);
+  if(audio){audio.close();audio=null;}
+  btn.textContent='♫ Включить музыку';
+ }
+};
 </body></html>
