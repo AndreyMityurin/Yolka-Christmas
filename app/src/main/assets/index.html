@@ -205,12 +205,63 @@ function renderLights() {
       });
       // Полностью гасим звезду на верхушке.
       darkenBuiltInLight(left + 470 * scale, top + 505 * scale, Math.max(43, 58 * scale), 0.97);
-      // Окна и тёплый свет внутри домика.
+      // Домик: затемняем только стекла, а не весь силуэт здания.
+      // Деревянные рамы, переплёты, стены и дверная коробка остаются видимыми.
+      const housePanes = [
+        // Маленькое окно на фронтоне — четыре отдельные стеклянные секции.
+        [[727.2,720.5],[733.0,720.5],[733.0,727.2],[727.2,727.2]],
+        [[735.0,720.5],[741.0,720.5],[741.0,727.2],[735.0,727.2]],
+        [[727.2,729.2],[733.0,729.2],[733.0,735.5],[727.2,735.5]],
+        [[735.0,729.2],[741.0,729.2],[741.0,735.5],[735.0,735.5]],
+        // Нижнее левое окно — переплёт не закрашиваем.
+        [[693.0,771.0],[699.0,771.0],[699.0,779.0],[693.0,779.0]],
+        [[701.0,771.0],[707.0,771.0],[707.0,779.0],[701.0,779.0]],
+        [[693.0,781.0],[699.0,781.0],[699.0,789.0],[693.0,789.0]],
+        [[701.0,781.0],[707.0,781.0],[707.0,789.0],[701.0,789.0]],
+        // Нижнее правое окно.
+        [[756.5,771.0],[763.0,771.0],[763.0,779.0],[756.5,779.0]],
+        [[765.0,771.0],[772.0,771.0],[772.0,779.0],[765.0,779.0]],
+        [[756.5,781.0],[763.0,781.0],[763.0,789.0],[756.5,789.0]],
+        [[765.0,781.0],[772.0,781.0],[772.0,789.0],[765.0,789.0]],
+      ];
+      lightCtx.fillStyle = 'rgba(34, 24, 18, 0.80)';
+      housePanes.forEach(points => {
+        lightCtx.beginPath();
+        points.forEach(([ix, iy], index) => {
+          const x = left + ix * scale, y = top + iy * scale;
+          if (index === 0) lightCtx.moveTo(x, y); else lightCtx.lineTo(x, y);
+        });
+        lightCtx.closePath();
+        lightCtx.fill();
+      });
+      // Затемняем внутреннюю часть двери по форме арки, не задевая наличник.
+      lightCtx.fillStyle = 'rgba(34, 20, 13, 0.74)';
+      lightCtx.beginPath();
+      lightCtx.moveTo(left + 730*scale, top + 768*scale);
+      lightCtx.lineTo(left + 730*scale, top + 777*scale);
+      lightCtx.lineTo(left + 731*scale, top + 789*scale);
+      lightCtx.lineTo(left + 741*scale, top + 789*scale);
+      lightCtx.lineTo(left + 742*scale, top + 777*scale);
+      lightCtx.lineTo(left + 742*scale, top + 768*scale);
+      lightCtx.quadraticCurveTo(left + 741*scale, top + 765*scale, left + 738*scale, top + 765*scale);
+      lightCtx.lineTo(left + 734*scale, top + 765*scale);
+      lightCtx.quadraticCurveTo(left + 731*scale, top + 765*scale, left + 730*scale, top + 768*scale);
+      lightCtx.closePath();
+      lightCtx.fill();
+      // Едва заметное отражение на тёмном стекле, чтобы окна не выглядели
+      // чёрными дырами; контуры рам остаются частью исходной фотографии.
+      lightCtx.strokeStyle = 'rgba(174, 145, 112, 0.24)';
+      lightCtx.lineWidth = Math.max(0.55, 0.8 * scale);
       [
-        [737, 746, 19], [760, 746, 19],
-        [737, 770, 19], [760, 770, 19],
-        [749, 792, 18]
-      ].forEach(([ix, iy, r]) => darkenBuiltInLight(left + ix * scale, top + iy * scale, Math.max(16, r * scale), 0.97));
+        [727.2,720.5,741.0,720.5], [727.2,735.5,741.0,735.5],
+        [693.0,771.0,707.0,771.0], [693.0,789.0,707.0,789.0],
+        [756.5,771.0,772.0,771.0], [756.5,789.0,772.0,789.0]
+      ].forEach(([x1,y1,x2,y2]) => {
+        lightCtx.beginPath();
+        lightCtx.moveTo(left + x1*scale, top + y1*scale);
+        lightCtx.lineTo(left + x2*scale, top + y2*scale);
+        lightCtx.stroke();
+      });
     }
   }
   lightFrame++;
