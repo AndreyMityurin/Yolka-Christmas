@@ -19,7 +19,8 @@ h1{font-family:Georgia,serif;font-weight:500;letter-spacing:.09em;font-size:clam
 .num{font-variant-numeric:tabular-nums;font-size:25px;line-height:1.1;color:#f8e6ad}
 .cap{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#b7c9bb;margin-top:4px}
 .date{font-family:Georgia,serif;font-size:15px;color:#e8d9aa;letter-spacing:.08em}
-.controls{display:flex;gap:10px}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:390px}
+#landscape{grid-column:1;grid-row:2}
 button{border:1px solid #d9c98b99;color:#f9e9bd;background:#0b2822dd;border-radius:999px;padding:11px 19px;font-size:13px;letter-spacing:.04em;backdrop-filter:blur(8px);box-shadow:0 5px 20px #0005}
 button:active{transform:scale(.97)}.hint{font-size:10px;color:#a8c0b2;opacity:.8}
 @media(max-height:650px){header{top:12px}.bottom{bottom:12px;gap:8px}.unit{min-width:56px;padding:6px}.num{font-size:20px}}
@@ -112,7 +113,7 @@ header, .bottom, .vignette {
     <div class="unit"><div class="num" id="mins">00</div><div class="cap">минут</div></div>
     <div class="unit"><div class="num" id="secs">00</div><div class="cap">секунд</div></div>
   </div>
-  <div class="controls"><button id="music">♫ Включить музыку</button><button id="lights">✧ Огоньки: вкл.</button></div>
+  <div class="controls"><button id="music">♫ Включить музыку</button><button id="lights">✧ Огоньки: вкл.</button><button id="landscape" type="button" aria-label="Смена пейзажа">▧ Смена пейзажа</button></div>
   <div class="hint">Нажми на кнопку музыки, чтобы включить праздничную мелодию</div>
 </div>
 <script>
