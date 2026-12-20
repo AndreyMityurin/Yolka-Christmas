@@ -205,75 +205,44 @@ function renderLights() {
       // В самой исходной фотографии лампочки уже нарисованы.
       // При выключении затемняем их мягкими локальными масками.
       bulbPoints.forEach(([ix, iy]) => {
-        darkenBuiltInLight(left + ix * scale, top + iy * scale, Math.max(13, 19 * scale), 0.92);
+        darkenBuiltInLight(left + ix * scale, top + iy * scale, Math.max(11, 16 * scale), 0.68);
       });
       // Полностью гасим звезду на верхушке.
-      darkenBuiltInLight(left + 470 * scale, top + 505 * scale, Math.max(43, 58 * scale), 0.97);
-      // Домик: затемняем только стекла, а не весь силуэт здания.
-      // Деревянные рамы, переплёты, стены и дверная коробка остаются видимыми.
-      const housePanes = [
-        // Маленькое окно на фронтоне — четыре отдельные стеклянные секции.
-        [[727.2,720.5],[733.0,720.5],[733.0,727.2],[727.2,727.2]],
-        [[735.0,720.5],[741.0,720.5],[741.0,727.2],[735.0,727.2]],
-        [[727.2,729.2],[733.0,729.2],[733.0,735.5],[727.2,735.5]],
-        [[735.0,729.2],[741.0,729.2],[741.0,735.5],[735.0,735.5]],
-        // Нижнее левое окно — переплёт не закрашиваем.
-        [[693.0,771.0],[699.0,771.0],[699.0,779.0],[693.0,779.0]],
-        [[701.0,771.0],[707.0,771.0],[707.0,779.0],[701.0,779.0]],
-        [[693.0,781.0],[699.0,781.0],[699.0,789.0],[693.0,789.0]],
-        [[701.0,781.0],[707.0,781.0],[707.0,789.0],[701.0,789.0]],
-        // Нижнее правое окно.
-        [[756.5,771.0],[763.0,771.0],[763.0,779.0],[756.5,779.0]],
-        [[765.0,771.0],[772.0,771.0],[772.0,779.0],[765.0,779.0]],
-        [[756.5,781.0],[763.0,781.0],[763.0,789.0],[756.5,789.0]],
-        [[765.0,781.0],[772.0,781.0],[772.0,789.0],[765.0,789.0]],
-      ];
-      lightCtx.fillStyle = 'rgba(39, 34, 32, 0.34)';
-      housePanes.forEach(points => {
-        lightCtx.beginPath();
-        points.forEach(([ix, iy], index) => {
-          const x = left + ix * scale, y = top + iy * scale;
-          if (index === 0) lightCtx.moveTo(x, y); else lightCtx.lineTo(x, y);
+      darkenBuiltInLight(left + 470 * scale, top + 505 * scale, Math.max(38, 50 * scale), 0.82);
+      // House windows: dim only the luminous glass, leaving wooden frames untouched.
+      // Coordinates are measured against the original 941 × 1672 scene.
+      function dimGlassPane(points) {
+        const path = new Path2D();
+        points.forEach(([px, py], index) => {
+          const x = left + px * scale;
+          const y = top + py * scale;
+          if (index === 0) path.moveTo(x, y); else path.lineTo(x, y);
         });
-        lightCtx.closePath();
-        lightCtx.fill();
-        // A faint cool reflection keeps the glass looking like dark glass, not a black patch.
-        const px = left + points.reduce((sum, p) => sum + p[0], 0) / points.length * scale;
-        const py = top + points.reduce((sum, p) => sum + p[1], 0) / points.length * scale;
-        const reflection = lightCtx.createRadialGradient(px, py, 0, px, py, Math.max(8, 13 * scale));
-        reflection.addColorStop(0, 'rgba(164, 180, 190, 0.15)');
-        reflection.addColorStop(1, 'rgba(164, 180, 190, 0)');
-        lightCtx.fillStyle = reflection;
-        lightCtx.fill();
-      });
-      // Затемняем внутреннюю часть двери по форме арки, не задевая наличник.
-      lightCtx.fillStyle = 'rgba(39, 31, 27, 0.32)';
-      lightCtx.beginPath();
-      lightCtx.moveTo(left + 730*scale, top + 768*scale);
-      lightCtx.lineTo(left + 730*scale, top + 777*scale);
-      lightCtx.lineTo(left + 731*scale, top + 789*scale);
-      lightCtx.lineTo(left + 741*scale, top + 789*scale);
-      lightCtx.lineTo(left + 742*scale, top + 777*scale);
-      lightCtx.lineTo(left + 742*scale, top + 768*scale);
-      lightCtx.quadraticCurveTo(left + 741*scale, top + 765*scale, left + 738*scale, top + 765*scale);
-      lightCtx.lineTo(left + 734*scale, top + 765*scale);
-      lightCtx.quadraticCurveTo(left + 731*scale, top + 765*scale, left + 730*scale, top + 768*scale);
-      lightCtx.closePath();
-      lightCtx.fill();
-      // Едва заметное отражение на тёмном стекле, чтобы окна не выглядели
-      // чёрными дырами; контуры рам остаются частью исходной фотографии.
-      lightCtx.strokeStyle = 'rgba(205, 180, 143, 0.48)';
-      lightCtx.lineWidth = Math.max(0.55, 0.8 * scale);
-      [
-        [727.2,720.5,741.0,720.5], [727.2,735.5,741.0,735.5],
-        [693.0,771.0,707.0,771.0], [693.0,789.0,707.0,789.0],
-        [756.5,771.0,772.0,771.0], [756.5,789.0,772.0,789.0]
-      ].forEach(([x1,y1,x2,y2]) => {
-        lightCtx.beginPath();
-        lightCtx.moveTo(left + x1*scale, top + y1*scale);
-        lightCtx.lineTo(left + x2*scale, top + y2*scale);
-        lightCtx.stroke();
-      });
+        path.closePath();
+        lightCtx.save();
+        lightCtx.clip(path);
+        const bounds = points.reduce((a, p) => ({
+          minX: Math.min(a.minX, p[0]), maxX: Math.max(a.maxX, p[0]),
+          minY: Math.min(a.minY, p[1]), maxY: Math.max(a.maxY, p[1])
+        }), {minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity});
+        const cx = left + ((bounds.minX + bounds.maxX) / 2) * scale;
+        const cy = top + ((bounds.minY + bounds.maxY) / 2) * scale;
+        const radius = Math.max((bounds.maxX - bounds.minX), (bounds.maxY - bounds.minY)) * scale * 0.8;
+        const shade = lightCtx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(radius, 2));
+        shade.addColorStop(0, 'rgba(17, 23, 31, 0.76)');
+        shade.addColorStop(0.72, 'rgba(24, 29, 35, 0.70)');
+        shade.addColorStop(1, 'rgba(40, 34, 27, 0.52)');
+        lightCtx.fillStyle = shade;
+        lightCtx.fillRect(left + bounds.minX * scale, top + bounds.minY * scale,
+          (bounds.maxX - bounds.minX) * scale, (bounds.maxY - bounds.minY) * scale);
+        lightCtx.restore();
+      }
+      // Upper gable window, front left/right windows, and the small side window.
+      dimGlassPane([[728,720],[738,720],[738,737],[728,737]]);
+      dimGlassPane([[696,778],[708,778],[708,796],[696,796]]);
+      dimGlassPane([[761,778],[773,778],[773,796],[761,796]]);
+      dimGlassPane([[818,779],[826,779],[826,794],[818,794]]);
+
     }
   }
   lightFrame++;
