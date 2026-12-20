@@ -228,7 +228,7 @@ function renderLights() {
         [[756.5,781.0],[763.0,781.0],[763.0,789.0],[756.5,789.0]],
         [[765.0,781.0],[772.0,781.0],[772.0,789.0],[765.0,789.0]],
       ];
-      lightCtx.fillStyle = 'rgba(34, 24, 18, 0.80)';
+      lightCtx.fillStyle = 'rgba(39, 34, 32, 0.34)';
       housePanes.forEach(points => {
         lightCtx.beginPath();
         points.forEach(([ix, iy], index) => {
@@ -237,9 +237,17 @@ function renderLights() {
         });
         lightCtx.closePath();
         lightCtx.fill();
+        // A faint cool reflection keeps the glass looking like dark glass, not a black patch.
+        const px = left + points.reduce((sum, p) => sum + p[0], 0) / points.length * scale;
+        const py = top + points.reduce((sum, p) => sum + p[1], 0) / points.length * scale;
+        const reflection = lightCtx.createRadialGradient(px, py, 0, px, py, Math.max(8, 13 * scale));
+        reflection.addColorStop(0, 'rgba(164, 180, 190, 0.15)');
+        reflection.addColorStop(1, 'rgba(164, 180, 190, 0)');
+        lightCtx.fillStyle = reflection;
+        lightCtx.fill();
       });
       // Затемняем внутреннюю часть двери по форме арки, не задевая наличник.
-      lightCtx.fillStyle = 'rgba(34, 20, 13, 0.74)';
+      lightCtx.fillStyle = 'rgba(39, 31, 27, 0.32)';
       lightCtx.beginPath();
       lightCtx.moveTo(left + 730*scale, top + 768*scale);
       lightCtx.lineTo(left + 730*scale, top + 777*scale);
@@ -254,7 +262,7 @@ function renderLights() {
       lightCtx.fill();
       // Едва заметное отражение на тёмном стекле, чтобы окна не выглядели
       // чёрными дырами; контуры рам остаются частью исходной фотографии.
-      lightCtx.strokeStyle = 'rgba(174, 145, 112, 0.24)';
+      lightCtx.strokeStyle = 'rgba(205, 180, 143, 0.48)';
       lightCtx.lineWidth = Math.max(0.55, 0.8 * scale);
       [
         [727.2,720.5,741.0,720.5], [727.2,735.5,741.0,735.5],
