@@ -385,6 +385,208 @@ musicButton.onclick = async () => {
     musicButton.textContent = '♫ Turn On Music';
   }
 };
+// CHRISTMAS GREETINGS — Vintage Postcard Gallery
+(function () {
+  const postcardNames = [
+    "01_merry_christmas_lady.jpg",
+    "02_santa_greetings.jpg",
+    "03_snowy_village.jpg",
+    "04_christmas_couple.jpg",
+    "05_tree_and_fireplace.jpg",
+    "06_girl_with_dog.jpg",
+    "07_deer_in_snow.jpg",
+    "08_carol_singers.jpg",
+    "09_christmas_train.jpg",
+    "10_gifts_and_holly.jpg",
+    "11_children_snowman.jpg",
+    "12_peace_at_christmas.jpg"
+  ];
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #greetingsBtn {
+      width:100%;
+      max-width:320px;
+      border:1px solid #d9bd72;
+      color:#f9e5ad;
+      background:linear-gradient(135deg,#173c30,#09231d);
+      font-family:Georgia,serif;
+      letter-spacing:1.5px;
+      padding:13px 12px;
+    }
+    #postcardModal {
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:9999;
+      background:#081712f5;
+      padding:12px;
+      overflow:auto;
+    }
+    #postcardModal.open { display:block; }
+    #postcardModal h2 {
+      text-align:center;
+      color:#f5dfaa;
+      font:22px Georgia,serif;
+      margin:12px 0 5px;
+    }
+    #postcardModal .galleryHint {
+      text-align:center;
+      color:#c9b98e;
+      font-size:12px;
+      margin-bottom:12px;
+    }
+    #postcardGrid {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:8px;
+    }
+    .postcard {
+      position:relative;
+      padding:3px;
+      border:2px solid #806d42;
+      border-radius:5px;
+      background:#ead9b5;
+      aspect-ratio:3/4;
+      overflow:hidden;
+    }
+    .postcard img {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    .postcard.selected {
+      border:3px solid #f5d36d;
+      box-shadow:0 0 12px #f5d36d;
+    }
+    .postcard .check {
+      display:none;
+      position:absolute;
+      top:5px;
+      right:5px;
+      background:#a77b27;
+      color:white;
+      border-radius:50%;
+      width:23px;
+      height:23px;
+      text-align:center;
+      line-height:23px;
+    }
+    .postcard.selected .check { display:block; }
+    #postcardActions {
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      padding:14px 0 8px;
+      position:sticky;
+      bottom:0;
+      background:#081712;
+    }
+    #postcardActions button { flex:1; }
+    #sendPostcards {
+      background:#9b762d;
+      color:white;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const controls = document.querySelector(".controls");
+  if (!controls) return;
+
+  const openButton = document.createElement("button");
+  openButton.id = "greetingsBtn";
+  openButton.textContent = "✉ CHRISTMAS GREETINGS";
+  controls.insertAdjacentElement("afterend", openButton);
+
+  const modal = document.createElement("div");
+  modal.id = "postcardModal";
+  modal.innerHTML = `
+    <h2>Merry Christmas!</h2>
+    <div class="galleryHint">
+      Choose your favourite Christmas postcards
+    </div>
+    <div id="postcardGrid"></div>
+    <div id="postcardActions">
+      <button id="closePostcards">CLOSE</button>
+      <button id="sendPostcards">SEND ✉</button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const grid = document.getElementById("postcardGrid");
+  const selected = new Set();
+
+  postcardNames.forEach((name, index) => {
+    const card = document.createElement("div");
+    card.className = "postcard";
+    card.innerHTML = `
+      <img src="postcards/${name}" alt="Christmas postcard ${index + 1}">
+      <span class="check">✓</span>
+    `;
+
+    card.addEventListener("click", () => {
+      if (selected.has(name)) {
+        selected.delete(name);
+        card.classList.remove("selected");
+      } else {
+        selected.add(name);
+        card.classList.add("selected");
+      }
+    });
+
+    grid.appendChild(card);
+  });
+
+  openButton.addEventListener("click", () => {
+    modal.classList.add("open");
+  });
+
+  document.getElementById("closePostcards")
+    .addEventListener("click", () => {
+      modal.classList.remove("open");
+    });
+
+  document.getElementById("sendPostcards")
+    .addEventListener("click", async () => {
+      if (!selected.size) {
+        alert("Please select at least one postcard.");
+        return;
+      }
+
+      try {
+        const files = [];
+
+        for (const name of selected) {
+          const response = await fetch("postcards/" + name);
+          if (!response.ok) throw new Error("Image unavailable: " + name);
+
+          const blob = await response.blob();
+          files.push(new File([blob], name, {
+            type: "image/jpeg"
+          }));
+        }
+
+        if (!navigator.share ||
+            !navigator.canShare ||
+            !navigator.canShare({files})) {
+          alert("Image sharing is not supported here. Android sharing support is required.");
+          return;
+        }
+
+        await navigator.share({
+          title: "Merry Christmas!",
+          text: "Merry Christmas! Wishing you peace and joy!",
+          files
+        });
+
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          alert("Unable to share postcards. Please try again.");
+        }
+      }
+    });
+})();
 </script>
 </body>
 </html>
