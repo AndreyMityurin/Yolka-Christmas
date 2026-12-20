@@ -1,23 +1,25 @@
 # Yolka Christmas — Android project
 
-Локальное Android-приложение на Kotlin + WebView. Веб-страница лежит в `app/src/main/assets/index.html`, поэтому после установки приложение работает без интернета.
+A local Android app built with Kotlin and WebView. The web page is stored in `app/src/main/assets/index.html`, so the app works offline after installation.
 
-## Сборка APK
+## Build the APK
 
-Требования: JDK 17, Android SDK Platform 35, Android Build Tools, Gradle 8.9+.
+Requirements: JDK 17, Android SDK Platform 35, Android Build Tools, Gradle 8.9+.
 
-Из корня проекта:
+From the project root:
 
 ```bash
-gradle assembleDebug
+./gradlew assembleDebug
 ```
 
-APK появится в `app/build/outputs/apk/debug/app-debug.apk`.
+On Windows, use `gradlew.bat assembleDebug`.
 
-## Облачная сборка через GitHub Actions
+The APK will be available at `app/build/outputs/apk/debug/app-debug.apk`.
 
-1. Создать пустой GitHub-репозиторий и загрузить в него содержимое этого архива.
-2. Открыть вкладку **Actions** и запустить workflow **Build Android APK**.
-3. Скачать артефакт `Yolka-Christmas-debug-apk` из завершённого запуска.
+## Build with GitHub Actions
 
-Файл будет подписан debug-ключом и пригоден для ручной установки на личный телефон. Это не публикационная release-подпись Google Play.
+1. Upload the contents of this archive to a GitHub repository.
+2. Open the **Actions** tab and run **Build Android APK**.
+3. Download the `Yolka-Christmas-debug-apk` artifact from the completed workflow run.
+
+The APK is signed with a debug key and can be installed manually on a personal phone. This is not a Google Play release signature.

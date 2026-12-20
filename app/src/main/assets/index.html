@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#071b19">
-<title>Ёлка — ожидание Рождества</title>
+<title>Christmas Tree — Waiting for Christmas</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020b22;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 body{background:#020b22}
@@ -104,17 +104,17 @@ header, .bottom, .vignette {
 <canvas id="lightOverlay" aria-hidden="true"></canvas>
 <canvas id="scene"></canvas>
 <div class="vignette"></div>
-<header><h1>В ожидании чуда</h1><div class="subtitle">Свет · тепло · Рождество</div></header>
+<header><h1>Waiting for a Miracle</h1><div class="subtitle">Light · Warmth · Christmas</div></header>
 <div class="bottom">
-  <div class="date">До Рождества осталось</div>
+  <div class="date">Countdown to Christmas</div>
   <div class="count">
-    <div class="unit"><div class="num" id="days">00</div><div class="cap">дней</div></div>
-    <div class="unit"><div class="num" id="hours">00</div><div class="cap">часов</div></div>
-    <div class="unit"><div class="num" id="mins">00</div><div class="cap">минут</div></div>
-    <div class="unit"><div class="num" id="secs">00</div><div class="cap">секунд</div></div>
+    <div class="unit"><div class="num" id="days">00</div><div class="cap">DAYS</div></div>
+    <div class="unit"><div class="num" id="hours">00</div><div class="cap">HOURS</div></div>
+    <div class="unit"><div class="num" id="mins">00</div><div class="cap">MINUTES</div></div>
+    <div class="unit"><div class="num" id="secs">00</div><div class="cap">SECONDS</div></div>
   </div>
-  <div class="controls"><button id="music">♫ Включить музыку</button><button id="lights">✧ Огоньки: вкл.</button><button id="landscape" type="button" aria-label="Смена пейзажа">▧ Смена пейзажа</button></div>
-  <div class="hint">Нажми на кнопку музыки, чтобы включить праздничную мелодию</div>
+  <div class="controls"><button id="music">♫ Turn On Music</button><button id="lights">✧ Lights: On</button><button id="landscape" type="button" aria-label="Change Scenery">▧ Change Scenery</button></div>
+  <div class="hint">Tap the music button to play the festive melody</div>
 </div>
 <script>
 const lightCanvas = document.getElementById('lightOverlay');
@@ -272,7 +272,7 @@ if (sceneImage.complete) renderLights();
 else sceneImage.addEventListener('load', renderLights, { once: true });
 
 function update(){let now=new Date(),target=new Date(now.getFullYear(),11,25);if(now>=target)target=new Date(now.getFullYear()+1,11,25);let s=Math.max(0,Math.floor((target-now)/1000));document.getElementById('days').textContent=String(Math.floor(s/86400)).padStart(2,'0');document.getElementById('hours').textContent=String(Math.floor(s%86400/3600)).padStart(2,'0');document.getElementById('mins').textContent=String(Math.floor(s%3600/60)).padStart(2,'0');document.getElementById('secs').textContent=String(s%60).padStart(2,'0')}update();setInterval(update,1000);
-document.getElementById('lights').onclick=()=>{lightsOn=!lightsOn;document.getElementById('lights').textContent=lightsOn?'✧ Огоньки: вкл.':'✧ Огоньки: выкл.'};
+document.getElementById('lights').onclick=()=>{lightsOn=!lightsOn;document.getElementById('lights').textContent=lightsOn?'✧ Lights: On':'✧ Lights: Off'};
 // Jingle Bells — более тёплая и выразительная аранжировка
 let jingleAudio = null;
 let jingleLoop = null;
@@ -394,7 +394,7 @@ musicButton.onclick = async () => {
     masterGain.connect(jingleAudio.destination);
     await jingleAudio.resume();
     jingleOn = true;
-    musicButton.textContent = '♫ Выключить музыку';
+    musicButton.textContent = '♫ Turn Off Music';
     playJingle();
   } else {
     jingleOn = false;
@@ -402,7 +402,7 @@ musicButton.onclick = async () => {
     if (jingleAudio) await jingleAudio.close();
     jingleAudio = null;
     masterGain = null;
-    musicButton.textContent = '♫ Включить музыку';
+    musicButton.textContent = '♫ Turn On Music';
   }
 };
 </script>
