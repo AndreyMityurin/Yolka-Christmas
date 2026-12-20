@@ -14,10 +14,10 @@ header{position:absolute;top:max(22px,env(safe-area-inset-top));left:0;right:0;t
 h1{font-family:Georgia,serif;font-weight:500;letter-spacing:.09em;font-size:clamp(22px,6vw,34px);margin:0 0 6px;color:#f9e7b0}
 .subtitle{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:#c5d8c8}
 .bottom{position:absolute;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 18px}
-.count{display:flex;gap:9px;justify-content:center}
+.count{display:flex;gap:7px;justify-content:center;width:100%;max-width:420px}
 .unit{min-width:65px;padding:9px 8px 7px;border:1px solid #d9c98b55;border-radius:12px;background:#071a17b8;backdrop-filter:blur(8px);text-align:center;box-shadow:0 8px 30px #0005}
 .num{font-variant-numeric:tabular-nums;font-size:25px;line-height:1.1;color:#f8e6ad}
-.cap{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#b7c9bb;margin-top:4px}
+.cap{font-size:9px;letter-spacing:.06em;white-space:nowrap;text-transform:uppercase;color:#b7c9bb;margin-top:4px}
 .date{font-family:Georgia,serif;font-size:15px;color:#e8d9aa;letter-spacing:.08em}
 .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:390px}
 #landscape{grid-column:1;grid-row:2}
@@ -60,19 +60,20 @@ header, .bottom, .vignette {
   .bottom {
     left: 0;
     right: 0;
-    padding-left: 10px;
-    padding-right: 10px;
+    padding-left: 5px;
+    padding-right: 5px;
     bottom: max(12px, env(safe-area-inset-bottom));
   }
 
   .count {
     gap: 5px;
+    width: 100%;
   }
 
   .unit {
     min-width: 0;
-    flex: 1;
-    padding: 8px 3px;
+    flex: 1 1 0;
+    padding: 8px 5px;
   }
 
   .num {
@@ -80,7 +81,9 @@ header, .bottom, .vignette {
   }
 
   .cap {
-    font-size: 8px;
+    font-size: clamp(8px, 2.4vw, 10px);
+    letter-spacing: .04em;
+    white-space: nowrap;
   }
 
   .controls {
