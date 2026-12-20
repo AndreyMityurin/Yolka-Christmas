@@ -497,6 +497,7 @@ musicButton.onclick = async () => {
   const openButton = document.createElement("button");
   openButton.id = "greetingsBtn";
   openButton.textContent = "✉ CHRISTMAS GREETINGS";
+    openButton.style.gridColumn = "2";
   const lightsButton = document.getElementById("lights");
 lightsButton.insertAdjacentElement("afterend", openButton);
 
