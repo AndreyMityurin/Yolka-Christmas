@@ -497,7 +497,7 @@ musicButton.onclick = async () => {
   const openButton = document.createElement("button");
   openButton.id = "greetingsBtn";
   openButton.textContent = "✉ CHRISTMAS GREETINGS";
-  controls.insertAdjacentElement("afterend", openButton);
+  controls.insertAdjacentElement("beforeend", openButton);
 
   const modal = document.createElement("div");
   modal.id = "postcardModal";
